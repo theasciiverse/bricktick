@@ -2,3 +2,7 @@ src/*.o
 src/*.gch
 bricktick
 **/*.exe
+out/
+stage/
+dist/
+__pycache__/
