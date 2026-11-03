@@ -94,6 +94,7 @@ Bool ProcessCharmAction(struct CHARM *const Charm, void *OutStream);
 void DeleteAllCharms(void);
 
 /*Globals*/
+extern WINDOW *win; /*Asciiverse: the 80x24 field, centred on the screen (DrawBorders in main.c).*/
 extern Bool UseColor;
 extern struct BRICK Bricks[BRICK_MAX_NUMLINES][BRICK_MAX_PERLINE];
 extern int BrickNumLines;

@@ -21,24 +21,24 @@ void DrawBrick(struct BRICK *Brick)
 	
 	if (!Brick->Visible) return;
 	
-	move(Brick->Y, Brick->X1);
+	wmove(win, Brick->Y, Brick->X1);
 	
-	if (UseColor) attron(Color);
+	if (UseColor) wattron(win, Color);
 	
-	addch('[');
+	waddch(win, '[');
 	for (; Inc < Brick->X2 - Brick->X1 - 2; ++Inc)
 	{
-		addch('=');
+		waddch(win, '=');
 	}
-	addch(']');
+	waddch(win, ']');
 	
 	if (UseColor)
 	{
-		attroff(Color);
-		attrset(COLOR_PAIR(1)); /*Set it back for everything else so it doesn't muck up.*/
+		wattroff(win, Color);
+		wattrset(win, COLOR_PAIR(1)); /*Set it back for everything else so it doesn't muck up.*/
 	}
 	
-	refresh();
+	wrefresh(win);
 }
 
 void ResetBricks(void)
@@ -131,21 +131,21 @@ void DeleteBrick(struct BRICK *Brick)
 	const int Length = Brick->X2 - Brick->X1;
 	int Inc = 0;
 	
-	move(Brick->Y, Brick->X1);
+	wmove(win, Brick->Y, Brick->X1);
 	
-	attron(A_NORMAL);
+	wattron(win, A_NORMAL);
 	
 	for (; Inc < Length; ++Inc)
 	{
-		addch(' ');
+		waddch(win, ' ');
 	}
 	
-	attroff(A_NORMAL);
+	wattroff(win, A_NORMAL);
 	
-	attrset(COLOR_PAIR(1));
+	wattrset(win, COLOR_PAIR(1));
 	
 	Brick->Visible = false;
-	refresh();
+	wrefresh(win);
 }
 	
 void DeleteAllBricks(void)

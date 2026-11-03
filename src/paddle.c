@@ -17,27 +17,27 @@ void DrawPaddle(struct PADDLE *Paddle)
 {
 	int Inc = 0;
 	
-	move(BRICKTICK_MAX_Y - 1, Paddle->X);
+	wmove(win, BRICKTICK_MAX_Y - 1, Paddle->X);
 
-	addch('<' | A_BOLD);
+	waddch(win, '<' | A_BOLD);
 	for (; Inc < Paddle->Length - 2; ++Inc)
 	{
-		addch('#' | A_BOLD);
+		waddch(win, '#' | A_BOLD);
 	}
-	addch('>' | A_BOLD);
-	refresh();
+	waddch(win, '>' | A_BOLD);
+	wrefresh(win);
 }
 
 void DeletePaddle(struct PADDLE *Paddle)
 {
 	int Inc = 0;
-	move(BRICKTICK_MAX_Y - 1, Paddle->X);
+	wmove(win, BRICKTICK_MAX_Y - 1, Paddle->X);
 	
 	for (; Inc < Paddle->Length; ++Inc)
 	{
-		addch(' ');
+		waddch(win, ' ');
 	}
-	refresh();
+	wrefresh(win);
 }
 
 void MovePaddle(struct PADDLE *Paddle, DirectionX Direction)

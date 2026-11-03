@@ -87,12 +87,12 @@ void DrawCharm(struct CHARM *const Charm)
 			break;
 	}
 	
-	move(Charm->Y, Charm->X);
-	attron(Color);
-	addch(Character | A_BOLD);
-	attroff(Color);
-	attrset(COLOR_PAIR(1));
-	refresh();
+	wmove(win, Charm->Y, Charm->X);
+	wattron(win, Color);
+	waddch(win, Character | A_BOLD);
+	wattroff(win, Color);
+	wattrset(win, COLOR_PAIR(1));
+	wrefresh(win);
 }
 
 Bool PerformCharmDrop(struct CHARM *const Charm)
@@ -133,9 +133,9 @@ Bool CheckCharmHitPaddle(struct PADDLE *const Paddle, struct CHARM *const Charm)
 Bool DeleteCharm(struct CHARM *const Charm)
 {
 	if (!Charm || !Charm->Dropped || Charm->Type == CHARM_NONE) return false;
-	move(Charm->Y, Charm->X);
-	addch(' ');
-	refresh();
+	wmove(win, Charm->Y, Charm->X);
+	waddch(win, ' ');
+	wrefresh(win);
 	return true;
 }
 

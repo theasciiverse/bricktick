@@ -37,6 +37,7 @@ static int Lives = BRICKTICK_NUMLIVES;
 static int Level = 1;
 static int Score = 0;
 Bool UseColor = true;
+WINDOW *win = NULL;
 
 const struct LEVEL Levels[BRICKTICK_NUMLEVELS] =
 					{
@@ -77,7 +78,7 @@ static void GameLoop(struct BALL *const Ball, struct PADDLE *const Paddle)
 	Bool Flip = false;
 	int SlowBallTicks = 0, BallNukeTicks = 0;
 	
-	while ((Key = getch()) != 27) /*27 is ESC*/
+	while ((Key = wgetch(win)) != 27) /*27 is ESC*/
 	{		
 		if (SecTick == 10)
 		{ /*We get score every second for just surviving.*/
@@ -287,7 +288,7 @@ static void GameLoop(struct BALL *const Ball, struct PADDLE *const Paddle)
 					DrawMessage(WonBuf);
 					
 				WinRegetch:
-					switch (getch())
+					switch (wgetch(win))
 					{
 						case 27: /*27 is ESC*/
 							endwin();
@@ -376,7 +377,7 @@ static void GameLoop(struct BALL *const Ball, struct PADDLE *const Paddle)
 				if (LoadedOk)
 				{
 					/*Restore the state.*/
-					clear();
+					werase(win);
 					DrawBorders(); /*Need to redraw these after clearing the screen.*/
 					
 					DrawBall(Ball);
@@ -404,7 +405,7 @@ static void GameLoop(struct BALL *const Ball, struct PADDLE *const Paddle)
 				cbreak();
 				
 			PauseRegetch:
-				switch (getch())
+				switch (wgetch(win))
 				{
 					case ' ':
 						DeleteMessage();
@@ -465,7 +466,7 @@ static void ProcessGameOver(struct BALL *Ball, struct PADDLE *Paddle)
 	cbreak();
 	
 AskAgain:
-	switch (getch())
+	switch (wgetch(win))
 	{
 		case 27: /*27 is ESC.*/
 			endwin();
@@ -611,18 +612,18 @@ GreetAsk:
 	if (!GotoLevel)
 	{ /*If they specified a level let them go straigth to game start.*/
 		DrawGreeting();
-		switch (getch())
+		switch (wgetch(win))
 		{
 			case 27: /*27 is ESC key*/
 				endwin();
 				exit(0);
 				break;
 			case ' ':
-				clear(); /*Wipe the message from the screen.*/
+				werase(win); /*Wipe the message from the screen.*/
 				DrawBorders(); /*Redraw borders.*/
 				break;
 			case 'o':
-				clear();
+				werase(win);
 				DrawBorders();
 				DoLoadGame = true;
 				LoadGame(&Ball, &Paddle);
@@ -633,12 +634,12 @@ GreetAsk:
 	}
 	else
 	{
-		clear();
+		werase(win);
 		DrawBorders();
 	}
 	
 	halfdelay(1);
-	keypad(stdscr, true);
+	keypad(win, true);
 #if NCURSES_VERSION_MAJOR >= 5 && NCURSES_VERSION_MINOR >=4
 	set_escdelay(25);
 #endif
@@ -686,14 +687,14 @@ Reloop:
 	cbreak();
 	
 	/*When the game loop exits.*/
-	switch (getch())
+	switch (wgetch(win))
 	{
 		case 'y':
 		case 'Y':
 			break;
 		default:
 			DeleteMessage();
-			refresh();
+			wrefresh(win);
 			halfdelay(1);
 			DrawAllBricks(); /*Fix damage to brick display resulting from the message.*/
 			goto Reloop;
@@ -709,9 +710,9 @@ Reloop:
 
 static void DrawMessage(const char *const Message)
 {
-	move(BRICKTICK_MAX_Y / 2, (BRICKTICK_MAX_X - strlen(Message)) / 2);
-	addstr(Message);
-	refresh();
+	wmove(win, BRICKTICK_MAX_Y / 2, (BRICKTICK_MAX_X - strlen(Message)) / 2);
+	waddstr(win, Message);
+	wrefresh(win);
 }
 
 static void DrawGreeting(void)
@@ -735,28 +736,28 @@ static void DrawGreeting(void)
 					
 	for (; Greeting[Inc].Msg != NULL; ++Inc)
 	{
-		move(BRICKTICK_MAX_Y / 2 + Inc - (sizeof Greeting / sizeof *Greeting / 2),
+		wmove(win, BRICKTICK_MAX_Y / 2 + Inc - (sizeof Greeting / sizeof *Greeting / 2),
 			(BRICKTICK_MAX_X - strlen(Greeting[Inc].Msg)) / 2);
 		
-		if (UseColor) attron(Greeting[Inc].Color);
-		addch(*Greeting[Inc].Msg); /*We do the first character so only the first charm is colored.*/
-		if (UseColor) attroff(Greeting[Inc].Color), attrset(COLOR_PAIR(1));
+		if (UseColor) wattron(win, Greeting[Inc].Color);
+		waddch(win, *Greeting[Inc].Msg); /*We do the first character so only the first charm is colored.*/
+		if (UseColor) wattroff(win, Greeting[Inc].Color), wattrset(win, COLOR_PAIR(1));
 		
-		addstr(Greeting[Inc].Msg + 1);
+		waddstr(win, Greeting[Inc].Msg + 1);
 	}
-	refresh();
+	wrefresh(win);
 }
 
 static void DeleteMessage(void)
 {
 	int Inc = 0;
-	move(BRICKTICK_MAX_Y / 2, 0);
+	wmove(win, BRICKTICK_MAX_Y / 2, 0);
 	
 	for (; Inc < BRICKTICK_MAX_X - 1; ++Inc)
 	{
-		addch(' ');
+		waddch(win, ' ');
 	}
-	refresh();
+	wrefresh(win);
 }
 
 static void DrawStats(void)
@@ -766,35 +767,35 @@ static void DrawStats(void)
 	const int *const Ptrs[sizeof Formats / sizeof *Formats] = { &Lives, &Score, &Level };
 
 	/*Move to our starting position.*/
-	move(0, 2);
+	wmove(win, 0, 2);
 	
 	/*Clear any old.*/
 	for (; Inc < BRICKTICK_MAX_X - 1; ++Inc)
 	{
-		addch(' ');
+		waddch(win, ' ');
 	}
 	
 	/*Print the new.*/
-	move(0, 2);
+	wmove(win, 0, 2);
 	
 	for (Inc = 0; Inc < sizeof Formats / sizeof *Formats; ++Inc)
 	{
-		if (UseColor) attron(COLOR_PAIR(3));
+		if (UseColor) wattron(win, COLOR_PAIR(3));
 		
-		printw(Formats[Inc], *Ptrs[Inc]);
+		wprintw(win, Formats[Inc], *Ptrs[Inc]);
 		
 		if (UseColor)
 		{
 			/*For us.*/
-			attroff(COLOR_PAIR(3));
+			wattroff(win, COLOR_PAIR(3));
 			/*For everyone else.*/
-			attrset(COLOR_PAIR(1));
+			wattrset(win, COLOR_PAIR(1));
 		}
 		
 		/*Padding.*/
-		if (Inc + 1 != sizeof Formats / sizeof *Formats) addch('\t'), addch('\t'), addch('\t');
+		if (Inc + 1 != sizeof Formats / sizeof *Formats) waddch(win, '\t'), waddch(win, '\t'), waddch(win, '\t');
 	}
-	refresh();
+	wrefresh(win);
 }
 
 static void WaitForUserLaunch(void)
@@ -803,7 +804,7 @@ static void WaitForUserLaunch(void)
 	
 	DrawMessage("Hit L to launch.");
 	
-	while ((Key = getch()) != 'l' && Key != 'L' && Key != 27);
+	while ((Key = wgetch(win)) != 'l' && Key != 'L' && Key != 27);
 	
 	DeleteMessage();
 	
@@ -822,7 +823,7 @@ static Bool SaveGame(const struct BALL *Ball, const struct PADDLE *Paddle)
 	struct stat FileStat;
 	char ConfigDir[1024];
 	
-	snprintf(ConfigDir, sizeof SaveFile, "%s/.bricktick", getenv(HOME_ENV));
+	snprintf(ConfigDir, sizeof ConfigDir, "%s/.bricktick", getenv(HOME_ENV)); /*Asciiverse: was sizeof SaveFile, twice ConfigDir's size*/
 	snprintf(SaveFile, sizeof SaveFile, "%s/savegame.bin", ConfigDir);
 	
 	/*Create config directory if it does not exist.*/
@@ -917,30 +918,54 @@ static Bool LoadGame(struct BALL *OutBall, struct PADDLE *OutPaddle)
 
 
 static void DrawBorders(void)
-{ /*If we're greater than 80x24, draw borders for us so it doesn't look like the ball will fly out into nowhere.*/
-	unsigned Inc = 0;
+{ /*Asciiverse: the 80x24 field is a window in the middle of the screen,
+    framed when there is room, and put back in the middle when the
+    terminal is resized. Called every tick, it only acts on a change.*/
+	static int LastLines = -1, LastCols = -1;
+	int Y, X, Inc;
 	
-	if (LINES > BRICKTICK_MAX_Y)
+	if (win && LINES == LastLines && COLS == LastCols) return;
+	LastLines = LINES;
+	LastCols = COLS;
+	
+	Y = LINES > BRICKTICK_MAX_Y ? (LINES - BRICKTICK_MAX_Y) / 2 : 0;
+	X = COLS > BRICKTICK_MAX_X ? (COLS - BRICKTICK_MAX_X) / 2 : 0;
+	
+	if (!win)
 	{
-		move(BRICKTICK_MAX_Y, 0);
-		
-		for (; Inc < BRICKTICK_MAX_X + 1; ++Inc)
-		{
-			if (UseColor) addch('-' | COLOR_PAIR(1));
-			else addch('-');
-		}
+		win = newwin(BRICKTICK_MAX_Y, BRICKTICK_MAX_X, Y, X);
+	}
+	else
+	{
+		mvwin(win, Y, X);
 	}
 	
-	if (COLS > BRICKTICK_MAX_X)
-	{
-		for (Inc = 0; Inc < BRICKTICK_MAX_Y + 1; ++Inc)
+	erase();
+	
+	if (Y > 0 && X > 0)
+	{ /*A frame round the field, so the ball does not seem to fly off into nowhere.*/
+		chtype H = UseColor ? ('-' | COLOR_PAIR(1)) : '-';
+		chtype V = UseColor ? ('|' | COLOR_PAIR(1)) : '|';
+		chtype C = UseColor ? ('+' | COLOR_PAIR(1)) : '+';
+		
+		for (Inc = 0; Inc < BRICKTICK_MAX_X; ++Inc)
 		{
-			move(Inc, BRICKTICK_MAX_X);
-			if (UseColor) addch('|' | COLOR_PAIR(1));
-			else addch('|');
+			mvaddch(Y - 1, X + Inc, H);
+			mvaddch(Y + BRICKTICK_MAX_Y, X + Inc, H);
 		}
+		for (Inc = 0; Inc < BRICKTICK_MAX_Y; ++Inc)
+		{
+			mvaddch(Y + Inc, X - 1, V);
+			mvaddch(Y + Inc, X + BRICKTICK_MAX_X, V);
+		}
+		mvaddch(Y - 1, X - 1, C);
+		mvaddch(Y - 1, X + BRICKTICK_MAX_X, C);
+		mvaddch(Y + BRICKTICK_MAX_Y, X - 1, C);
+		mvaddch(Y + BRICKTICK_MAX_Y, X + BRICKTICK_MAX_X, C);
 	}
 	
 	refresh();
+	touchwin(win);
+	wrefresh(win);
 }
 

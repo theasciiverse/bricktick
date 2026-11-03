@@ -41,21 +41,21 @@ Bool CheckBallHitPaddle(struct BALL *Ball, struct PADDLE *Paddle)
 
 void DrawBall(struct BALL *Ball)
 {
-	move(Ball->Y, Ball->X);
-	attron(A_BOLD);
-	if (UseColor) addch('*' | COLOR_PAIR(2));
-	else addch('*');
-	attroff(A_BOLD);
-	refresh();
+	wmove(win, Ball->Y, Ball->X);
+	wattron(win, A_BOLD);
+	if (UseColor) waddch(win, '*' | COLOR_PAIR(2));
+	else waddch(win, '*');
+	wattroff(win, A_BOLD);
+	wrefresh(win);
 }
 
 void DeleteBall(struct BALL *Ball)
 {
-	move(Ball->Y, Ball->X);
-	attron(A_NORMAL);
-	addch(' ');
-	attroff(A_NORMAL);
-	refresh();
+	wmove(win, Ball->Y, Ball->X);
+	wattron(win, A_NORMAL);
+	waddch(win, ' ');
+	wattroff(win, A_NORMAL);
+	wrefresh(win);
 }
 
 void MoveBall(struct BALL *Ball)
