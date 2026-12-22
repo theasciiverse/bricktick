@@ -6,3 +6,5 @@ out/
 stage/
 dist/
 __pycache__/
+/build/
+/stage-win/
